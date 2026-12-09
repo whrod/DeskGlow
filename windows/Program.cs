@@ -81,7 +81,7 @@ internal static class Program
                     return Results.StatusCode(422);
                 }
             });
-            app.MapPost("/action/{action}", (HttpContext context, string action) =>
+            app.MapPost("/action/{action}", async (HttpContext context, string action) =>
             {
                 var supplied = Encoding.UTF8.GetBytes(context.Request.Headers.Authorization.ToString());
                 if (!CryptographicOperations.FixedTimeEquals(supplied, expected))
@@ -94,8 +94,8 @@ internal static class Program
                     KeyboardEvent(key, 0, 0, UIntPtr.Zero);
                     KeyboardEvent(key, 0, 2, UIntPtr.Zero);
                 }
-                else if (action == "site")
-                    Process.Start(new ProcessStartInfo("https://www.google.com/") { UseShellExecute = true });
+                else if (action is "desktop-1" or "desktop-2" or "desktop-3")
+                    return Results.StatusCode(await VirtualDesktops.SwitchAsync(action[^1] - '0'));
                 else if (action == "close-windows")
                 {
                     var (requested, blocked, administrator) = Workspace.CloseApplicationWindows();
@@ -115,7 +115,7 @@ internal static class Program
                         });
                     }
                 }
-                else if (action is "workspace" or "chrome" or "chatgpt" ||
+                else if (action is "workspace" ||
                     (action.StartsWith("workspace-", StringComparison.Ordinal) && Guid.TryParseExact(action.AsSpan(10), "N", out _)))
                     return Results.StatusCode(workspace.Request(action));
                 else if (action == "toggle-mute" || action.StartsWith("volume-", StringComparison.Ordinal))

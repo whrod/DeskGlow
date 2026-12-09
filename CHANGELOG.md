@@ -1,5 +1,10 @@
 # DeskGlow 변경 기록
 
+## Windows v0.11.0 · Android v0.11.0
+
+- ChatGPT·Chrome·Google 버튼을 Windows 데스크톱 1·2·3 전환 버튼으로 교체했습니다.
+- 기존 버튼 배치의 위치를 유지해 새 버튼으로 바꿉니다. Windows 작업 보기에서 해당 데스크톱을 먼저 만들어 주세요.
+
 ## Windows v0.10.0
 
 - 작업 배치마다 Chrome 프로필을 선택해 저장하고 지정한 프로필로 창을 엽니다.

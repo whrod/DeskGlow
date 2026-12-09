@@ -95,9 +95,9 @@ public class MainActivity extends ComponentActivity {
     private org.json.JSONObject buttonNames = new org.json.JSONObject();
     private static final java.util.Map<String, String> ACTION_LABELS = new java.util.HashMap<>();
     static {
-        ACTION_LABELS.put("chatgpt", "ChatGPT");
-        ACTION_LABELS.put("chrome", "Chrome");
-        ACTION_LABELS.put("site", "Google 열기");
+        ACTION_LABELS.put("desktop-1", "데스크톱 1");
+        ACTION_LABELS.put("desktop-2", "데스크톱 2");
+        ACTION_LABELS.put("desktop-3", "데스크톱 3");
         ACTION_LABELS.put("sleep", "PC 절전");
         ACTION_LABELS.put("close-windows", "창 모두 닫기");
     }
@@ -505,8 +505,13 @@ public class MainActivity extends ComponentActivity {
         java.util.Map<String, String> cached = parseWorkspaces(catalog);
         if (cached != null) workspaces = cached;
         else workspaces.put("workspace", "작업 배치");
-        String order = getPreferences(MODE_PRIVATE).getString("grid-order", "workspace,chatgpt,chrome,site,sleep");
+        String order = getPreferences(MODE_PRIVATE).getString("grid-order", "workspace,desktop-1,desktop-2,desktop-3,sleep");
         String[] saved = order.split(",", -1);
+        for (int i = 0; i < saved.length; i++) {
+            if ("chatgpt".equals(saved[i])) saved[i] = "desktop-1";
+            else if ("chrome".equals(saved[i])) saved[i] = "desktop-2";
+            else if ("site".equals(saved[i])) saved[i] = "desktop-3";
+        }
         System.arraycopy(saved, 0, slotActions, 0, Math.min(saved.length, slotActions.length));
         reconcileSlots();
     }
@@ -519,7 +524,7 @@ public class MainActivity extends ComponentActivity {
                 slotActions[index] = "";
         }
         java.util.List<String> required = new java.util.ArrayList<>(
-                java.util.Arrays.asList("chatgpt", "chrome", "site", "sleep", "close-windows"));
+                java.util.Arrays.asList("desktop-1", "desktop-2", "desktop-3", "sleep", "close-windows"));
         required.addAll(workspaces.keySet());
         int next = 0;
         for (String action : required) {
@@ -749,8 +754,9 @@ public class MainActivity extends ComponentActivity {
     private void send(String action, Button button) {
         boolean backgroundCheck = button == null;
         boolean audioAction = action.startsWith("volume-") || "toggle-mute".equals(action);
+        boolean desktopAction = action.startsWith("desktop-");
         boolean closingWindows = "close-windows".equals(action);
-        boolean workspaceAction = action.startsWith("workspace") || "chrome".equals(action);
+        boolean workspaceAction = action.startsWith("workspace");
         boolean useSavedConnection = backgroundCheck || audioAction;
         String host = useSavedConnection ? getPreferences(MODE_PRIVATE).getString("address", "") :
                 address.getText().toString().trim();
@@ -785,7 +791,7 @@ public class MainActivity extends ComponentActivity {
                 connection.setRequestProperty("Authorization", "Bearer " +
                         token.toUpperCase(java.util.Locale.ROOT));
                 connection.setConnectTimeout(3000);
-                connection.setReadTimeout(3000);
+                connection.setReadTimeout(desktopAction ? 15000 : 3000);
                 int result = connection.getResponseCode();
                 responseCode = result;
                 levelHeader = connection.getHeaderField("X-DeskGlow-Volume");
@@ -795,12 +801,12 @@ public class MainActivity extends ComponentActivity {
                 connected = result == 204 || result == 202;
                 message = result == 202 ? ("sleep".equals(action) ?
                         "절전 요청을 보냈어요. 다시 사용하려면 PC에 연결된 키보드의 키를 누르거나 본체 전원 버튼을 짧게 눌러 주세요." :
-                        "chatgpt".equals(action) ? "PC에 ChatGPT 열기를 요청했습니다." :
                                 "PC에 창 복원을 요청했습니다. 결과는 Windows의 작업 배치 탭에 표시됩니다.") :
                         connected ? ("check".equals(action) || audioAction ? "" : "명령 전송 완료") :
                         result == 404 && workspaceAction ? "Windows의 작업 배치에서 복원할 창을 저장하세요." :
-                        result == 409 && (workspaceAction || "chatgpt".equals(action)) ? "PC에서 다른 창 요청을 처리 중입니다." :
-                        result == 404 && ("sleep".equals(action) || audioAction || closingWindows) ? "Windows DeskGlow를 업데이트하세요." :
+                        result == 409 && (workspaceAction || desktopAction) ? "PC에서 다른 창 요청을 처리 중입니다." :
+                        result == 404 && ("sleep".equals(action) || audioAction || closingWindows || desktopAction) ? "Windows DeskGlow를 업데이트하세요." :
+                        result == 422 && desktopAction ? "PC의 작업 보기(Win+Tab)에서 해당 번호의 데스크톱을 만들고, 전환 가능한 상태인지 확인하세요." :
                         result == 422 && audioAction ? "PC의 기본 오디오 출력 장치를 확인하세요." :
                         result == 503 ? "Windows에서 PC 제어가 꺼져 있습니다." :
                         result == 401 ? "Windows에 표시된 새 코드를 확인하세요." : "명령 실행 실패";

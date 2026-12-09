@@ -11,7 +11,7 @@ internal sealed class ButtonNames(Workspace workspace)
 
     private static readonly (string Id, string Name)[] BuiltIns =
     [
-        ("chatgpt", "ChatGPT"), ("chrome", "Chrome"), ("site", "Google 열기"),
+        ("desktop-1", "데스크톱 1"), ("desktop-2", "데스크톱 2"), ("desktop-3", "데스크톱 3"),
         ("sleep", "PC 절전"), ("close-windows", "창 모두 닫기")
     ];
     private readonly string path = Path.Combine(Environment.GetFolderPath(

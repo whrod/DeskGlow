@@ -119,31 +119,16 @@ final class SoftControls {
                 canvas.drawLine(9, 9, 15, 15, paint);
                 canvas.drawLine(15, 9, 9, 15, paint);
                 break;
-            case "chatgpt":
-                path.moveTo(5, 5);
-                path.lineTo(19, 5);
-                path.quadTo(21, 5, 21, 7);
-                path.lineTo(21, 15);
-                path.quadTo(21, 17, 19, 17);
-                path.lineTo(11, 17);
-                path.lineTo(6, 21);
-                path.lineTo(6, 17);
-                path.quadTo(3, 17, 3, 15);
-                path.lineTo(3, 7);
-                path.quadTo(3, 5, 5, 5);
-                canvas.drawPath(path, paint);
-                for (int x = 8; x <= 16; x += 4) canvas.drawPoint(x, 11, paint);
-                break;
-            case "chrome":
-                canvas.drawCircle(12, 12, 9, paint);
-                canvas.drawCircle(12, 12, 3, paint);
-                canvas.drawLine(12, 9, 20, 9, paint);
-                canvas.drawLine(9.5f, 13.5f, 6, 5.5f, paint);
-                canvas.drawLine(14.5f, 13.5f, 10, 21, paint);
-                break;
-            case "site":
-                canvas.drawCircle(10, 10, 5.5f, paint);
-                canvas.drawLine(14, 14, 20, 20, paint);
+            case "desktop-1":
+            case "desktop-2":
+            case "desktop-3":
+                canvas.drawRoundRect(3, 3, 21, 17, 2, 2, paint);
+                canvas.drawLine(12, 17, 12, 21, paint);
+                canvas.drawLine(8, 21, 16, 21, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setTextSize(10);
+                paint.setTextAlign(Paint.Align.CENTER);
+                canvas.drawText(action.substring(action.length() - 1), 12, 13.5f, paint);
                 break;
             default:
                 canvas.drawRoundRect(3, 4, 21, 20, 2, 2, paint);
